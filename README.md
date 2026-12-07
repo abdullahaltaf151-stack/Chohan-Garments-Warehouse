@@ -1,66 +1,59 @@
-# Chohan Garments — Warehouse Management
+# Chohan Garments — MERN Purchase Records
 
-Next.js inventory and accounting application for Chohan Garments, Multan.
+A local business app built with MongoDB, Express, React, and Node.js. The main workflow is to create a purchase folder using any name, select its supplier, and keep the purchase date, products, Bill amount, optional Bilty charges, and notes together.
 
-## Features
+## Run locally
 
-Suppliers, products, categories, customers, purchases, Bill/Bilty payments, sales, stock movements, reports, settings, dark/light themes, Supabase RLS and private document storage.
-
-## Local setup
+Requirements: Node.js 24+ and a MongoDB Atlas cluster. A local MongoDB Community Server can also be used.
 
 ```powershell
 npm install
-Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Set these values in `.env.local`:
+Open [http://localhost:3000](http://localhost:3000). Next.js serves the React app with Turbopack; the Express API runs on port 4000 and Next.js proxies `/api` requests to it.
 
-```text
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
-```
+## Connect MongoDB Atlas
 
-Never commit `.env.local` or expose the service-role key to browser code.
+1. Create an Atlas cluster, a database user, and add this computer's public IP address to the project's IP access list.
+2. In Atlas, choose **Connect** and copy the Node.js driver connection string.
+3. Put the URI in `.env.local` as `MONGODB_URI`, replacing the username, password, and cluster host. Use `chohan_garments` as the database name. URL-encode special characters in the database user's password.
+4. Keep `.env.local` private and uncommitted. The Atlas database user is separate from the app's sign-in account.
 
-## Supabase setup
+MongoDB Compass is optional; it can connect to the same Atlas URI to inspect and manage records. Compass is not required to run the app.
 
-1. Create a Supabase project.
-2. Run `supabase/migrations/202612060001_initial_schema.sql` in the SQL editor.
-3. Configure Email/Password authentication.
-4. Create the first user in Authentication → Users.
-5. Insert an administrator profile:
+Set the administrator username, scrypt password hash, and session secret in the ignored `.env.local`. Use a unique, strong password before exposing the app outside your computer.
 
-```sql
-insert into public.profiles(id, full_name, role)
-values ('USER_UUID', 'Administrator', 'administrator')
-on conflict(id) do update set role='administrator', is_active=true;
-```
+## Environment variables
 
-The migration creates the private `chohan-documents` storage bucket. Configure authenticated storage policies for Bill/Bilty documents.
+Copy `.env.example` to `.env.local` and set:
 
-## Accounting rules
+- `MONGODB_URI`: Atlas or local MongoDB connection string.
+- `API_INTERNAL_URL`: Express API origin for the Next.js proxy; defaults to `http://127.0.0.1:4000`.
+- `APP_USERNAME`: administrator username.
+- `APP_PASSWORD_HASH`: scrypt salt and hash separated by `:`.
+- `APP_SESSION_SECRET`: a long, random secret for signed login sessions.
 
-- Bill and Bilty amounts are stored separately.
-- Bill payments reduce only Bill remaining balance.
-- Bilty payments reduce only Bilty remaining balance.
-- Combined remaining balance is the sum of both remaining balances.
-- Monetary values are stored as integer PKR values.
-- Overpayment must be prevented or recorded as an explicitly tracked advance.
+Never commit `.env.local` or publish database credentials.
+
+## Purchase folders
+
+Each folder has a user-chosen name, supplier, purchase date, product notes, Bill amount, optional Bilty charges, and notes. Bill and Bilty remain separate; the combined total is calculated from their sum. Folders can be searched, opened, and edited. Payments can be recorded against either balance with a date, method, reference, and note; the folder shows its payment history and remaining balances. Supplier records are managed separately and selectable while recording a purchase.
+
+MongoDB stores supplier and purchase data persistently. Database schema and indexes are defined by the Mongoose models under `server/models`.
 
 ## Commands
 
 ```powershell
-npm test
-npm run lint
-npm run build
 npm run dev
+npm run typecheck
+npm test
+npm run build
 npm start
 ```
 
-## GitHub and Vercel
+## Backups and deployment
 
-Push to GitHub and import the repository in Vercel. Add the Supabase environment variables to Vercel. Configure the Supabase production redirect URLs and private storage policies for the Vercel domain.
+Back up the MongoDB database regularly using MongoDB Database Tools (`mongodump`) or an equivalent database backup process.
 
-Database backups depend on the Supabase subscription; configure scheduled external exports for production financial data.
+The current setup is for local development and is not yet ready for a Vercel deployment. The Express API must also be hosted somewhere reachable by the Next.js app, or migrated to Next.js route handlers; set `API_INTERNAL_URL` to that API's URL. The deployed API and web app both need the appropriate environment variables, and Atlas must allow the API host's outbound IP addresses. A MongoDB service installed on this PC is only reachable locally and cannot serve a cloud deployment.

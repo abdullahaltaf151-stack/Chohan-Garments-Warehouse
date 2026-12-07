@@ -13,12 +13,11 @@
 # testing
 /coverage
 
-# next.js
-/.next/
-/out/
-
-# production
-/build
+# build output
+/.next
+/client/dist
+/dist
+/data/
 
 # misc
 .DS_Store

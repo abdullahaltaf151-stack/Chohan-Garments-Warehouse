@@ -1,35 +1,37 @@
 {
-  "name": "chohan-garments-warehouse",
-  "type": "module",
-  "version": "0.1.0",
+  "name": "chohan-garments-mern",
+  "version": "1.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
+    "dev": "concurrently -k -n API,WEB \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "node --watch server/index.js",
+    "dev:web": "next dev --hostname 127.0.0.1",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "test": "node --test src/lib/accounting.test.mjs"
+    "typecheck": "tsc --noEmit",
+    "start": "concurrently -k -n API,WEB \"npm:start:server\" \"npm:start:web\"",
+    "start:server": "node server/index.js",
+    "start:web": "next start --hostname 0.0.0.0",
+    "test": "node --test server/tests/*.test.js"
   },
   "dependencies": {
-    "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.120.0",
-    "jspdf": "^4.2.1",
-    "jspdf-autotable": "^5.0.9",
-    "lucide-react": "^1.88.0",
+    "cookie-parser": "^1.4.7",
+    "concurrently": "^9.1.2",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "lucide-react": "^0.468.0",
+    "mongoose": "^8.9.5",
     "next": "16.5.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "recharts": "^3.11.3",
-    "sonner": "^2.0.8"
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.1.1"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.0",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "@types/cookie-parser": "^1.4.8",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.2"
   }
 }
