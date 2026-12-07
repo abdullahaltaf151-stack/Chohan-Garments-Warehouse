@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { escapeSearch, paymentError, purchaseBalances } from "../finance.js";
+import { escapeSearch, paymentError, purchaseBalances } from "./finance.js";
 
 test("keeps Bill and Bilty balances separate in a purchase folder", () => {
   assert.deepEqual(purchaseBalances({

@@ -1,24 +1,16 @@
 {
-  "name": "chohan-garments-mern",
+  "name": "chohan-garments-purchase-records",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -n API,WEB \"npm:dev:server\" \"npm:dev:web\"",
-    "dev:server": "node --watch server/index.js",
-    "dev:web": "next dev --hostname 127.0.0.1",
+    "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "typecheck": "tsc --noEmit",
-    "start": "concurrently -k -n API,WEB \"npm:start:server\" \"npm:start:web\"",
-    "start:server": "node server/index.js",
-    "start:web": "next start --hostname 0.0.0.0",
-    "test": "node --test server/tests/*.test.js"
+    "start": "next start --hostname 0.0.0.0",
+    "test": "node --test src/lib/*.test.js"
   },
   "dependencies": {
-    "cookie-parser": "^1.4.7",
-    "concurrently": "^9.1.2",
-    "dotenv": "^16.6.1",
-    "express": "^5.1.0",
     "lucide-react": "^0.468.0",
     "mongoose": "^8.9.5",
     "next": "16.5.0",
@@ -27,8 +19,6 @@
     "react-router-dom": "^7.1.1"
   },
   "devDependencies": {
-    "@types/cookie-parser": "^1.4.8",
-    "@types/express": "^5.0.0",
     "@types/node": "^24.19.4",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
