@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "start": "next start --hostname 0.0.0.0",
     "test": "node --test src/lib/*.test.js",
-    "set-app-password": "node scripts/set-app-password.js"
+    "set-app-password": "node scripts/set-app-password.js",
+    "set-session-secret": "node scripts/set-session-secret.js"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

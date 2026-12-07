@@ -25,6 +25,7 @@ MongoDB Compass is optional; it can connect to the same Atlas URI to inspect and
 Set the administrator username, scrypt password hash, and session secret in the ignored `.env.local`. Use a unique, strong password before exposing the app outside your computer.
 
 To securely replace the app password, run `npm run set-app-password` in an interactive terminal and follow the hidden prompts. The command updates only `APP_PASSWORD_HASH` in `.env.local`.
+To rotate the session-signing key, run `npm run set-session-secret`; it updates only `APP_SESSION_SECRET` in `.env.local` and does not display the new value.
 
 ## Environment variables
 
@@ -62,7 +63,7 @@ Back up the MongoDB database regularly using MongoDB Database Tools (`mongodump`
 The UI and API both run as a single Next.js app, so one Vercel project can host the complete application.
 
 1. Import this GitHub repository into Vercel and keep the project root at the repository root.
-2. Before deploying publicly, set a strong app password locally with `npm run set-app-password`. In Vercel project settings, add `MONGODB_URI`, `APP_USERNAME`, `APP_PASSWORD_HASH`, and `APP_SESSION_SECRET` as server-side environment variables. Use the values from your private `.env.local`, and never add the `NEXT_PUBLIC_` prefix.
+2. Before deploying publicly, set a strong app password locally with `npm run set-app-password` and a private session key with `npm run set-session-secret`. In Vercel project settings, set `MONGODB_URI`, `APP_USERNAME`, `APP_PASSWORD_HASH`, and `APP_SESSION_SECRET` as server-side environment variables. Use the values from your private `.env.local`, and never add the `NEXT_PUBLIC_` prefix.
 3. Configure Atlas Network Access for Vercel. Vercel Hobby functions use dynamic outbound IPs; they do not have a fixed IP range to add to Atlas. Vercel Static IPs are available on Pro and Enterprise plans ([Vercel documentation](https://vercel.com/docs/networking/static-ips)). Avoid allowing all IP addresses unless you explicitly accept the additional database exposure risk.
 4. Deploy, then test sign-in, creating a supplier, creating a purchase folder, and recording a payment on the Vercel URL.
 
