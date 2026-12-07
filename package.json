@@ -8,7 +8,8 @@
     "build": "next build",
     "typecheck": "tsc --noEmit",
     "start": "next start --hostname 0.0.0.0",
-    "test": "node --test src/lib/*.test.js"
+    "test": "node --test src/lib/*.test.js",
+    "set-app-password": "node scripts/set-app-password.js"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
