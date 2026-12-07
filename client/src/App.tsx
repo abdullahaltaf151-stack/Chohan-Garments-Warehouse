@@ -515,6 +515,7 @@ function Suppliers() {
   const [showForm, setShowForm] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   async function load() {
     try {
@@ -550,6 +551,30 @@ function Suppliers() {
     }
   }
 
+  async function deleteSupplier(supplier: Supplier) {
+    const confirmed = window.confirm(
+      `Permanently delete "${supplier.name}"? Suppliers linked to purchase folders cannot be deleted.`,
+    );
+    if (!confirmed) return;
+
+    setDeletingId(supplier._id);
+    setError("");
+    setMessage("");
+    try {
+      const response = await fetch(`/api/suppliers/${supplier._id}`, { method: "DELETE" });
+      const body = await response.json() as { deleted?: boolean; error?: string };
+      const problem = messageFrom(response, body);
+      if (problem) throw new Error(problem);
+      if (!body.deleted) throw new Error("The supplier deletion could not be confirmed. Refresh and check the supplier list.");
+      setSuppliers((current) => current.filter((item) => item._id !== supplier._id));
+      setMessage("Supplier deleted.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to delete supplier.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   const filtered = suppliers.filter((supplier) => `${supplier.name} ${supplier.phone ?? ""}`.toLowerCase().includes(query.toLowerCase()));
 
   return (
@@ -558,7 +583,7 @@ function Suppliers() {
       {error && <div className="notice error">{error}</div>}{message && <div className="notice success">{message}</div>}
       <div className="toolbar"><div className="searchbox"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search supplier name or phone..." /></div><span className="record-count">{filtered.length} suppliers</span></div>
       <div className="table-card">
-        {filtered.length ? <div className="table-scroll"><table><thead><tr><th>Supplier</th><th>Contact person</th><th>Phone</th><th>Address</th><th>Added</th></tr></thead><tbody>{filtered.map((supplier) => <tr key={supplier._id}><td><div className="supplier-cell"><span className="supplier-avatar">{supplier.name.slice(0, 1).toUpperCase()}</span><strong>{supplier.name}</strong></div></td><td>{supplier.contactPerson || "—"}</td><td>{supplier.phone || "—"}</td><td>{supplier.address || "—"}</td><td>{new Date(supplier.createdAt ?? Date.now()).toLocaleDateString("en-PK")}</td></tr>)}</tbody></table></div> : <div className="empty-state"><div className="empty-icon"><Truck /></div><strong>No suppliers found</strong><p>Add your suppliers before recording purchases.</p></div>}
+        {filtered.length ? <div className="table-scroll"><table><thead><tr><th>Supplier</th><th>Contact person</th><th>Phone</th><th>Address</th><th>Added</th><th>Actions</th></tr></thead><tbody>{filtered.map((supplier) => <tr key={supplier._id}><td><div className="supplier-cell"><span className="supplier-avatar">{supplier.name.slice(0, 1).toUpperCase()}</span><strong>{supplier.name}</strong></div></td><td>{supplier.contactPerson || "—"}</td><td>{supplier.phone || "—"}</td><td>{supplier.address || "—"}</td><td>{new Date(supplier.createdAt ?? Date.now()).toLocaleDateString("en-PK")}</td><td><button type="button" className="button secondary supplier-delete" onClick={() => void deleteSupplier(supplier)} disabled={deletingId !== null}><Trash2 size={14} />{deletingId === supplier._id ? "Deleting..." : "Delete"}</button></td></tr>)}</tbody></table></div> : <div className="empty-state"><div className="empty-icon"><Truck /></div><strong>No suppliers found</strong><p>Add your suppliers before recording purchases.</p></div>}
       </div>
       {showForm && <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setShowForm(false)}><form className="modal" onSubmit={saveSupplier}>
         <div className="modal-head"><div><div className="eyebrow">SUPPLIER DIRECTORY</div><h2>Add supplier</h2></div><button type="button" className="icon-button" onClick={() => setShowForm(false)}><X size={19} /></button></div>

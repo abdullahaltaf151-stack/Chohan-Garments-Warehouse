@@ -40,7 +40,7 @@ Never commit `.env.local` or publish database credentials.
 
 ## Purchase folders
 
-Each folder has a user-chosen name, supplier, purchase date, product notes, Bill amount, optional Bilty charges, and notes. Bill and Bilty remain separate; the combined total is calculated from their sum. Folders can be searched, opened, edited, and deleted. Deleting a folder permanently removes its MongoDB record and its embedded payment history after confirmation. Payments can be recorded against either balance with a date, method, reference, and note; the folder shows its payment history and remaining balances. Supplier records are managed separately and selectable while recording a purchase.
+Each folder has a user-chosen name, supplier, purchase date, product notes, Bill amount, optional Bilty charges, and notes. Bill and Bilty remain separate; the combined total is calculated from their sum. Folders can be searched, opened, edited, and deleted. Deleting a folder permanently removes its MongoDB record and its embedded payment history after confirmation. Payments can be recorded against either balance with a date, method, reference, and note; the folder shows its payment history and remaining balances. Supplier records are managed separately and selectable while recording a purchase; a supplier cannot be deleted while purchase folders still reference it.
 
 MongoDB stores supplier and purchase data persistently. Database schema and indexes are defined by the Mongoose models under `src/models`.
 

@@ -102,6 +102,8 @@ td strong { color: #293852; font-size: 11px; }
 .empty-state p { max-width: 360px; margin: 7px 0 15px; color: #8b95a4; font-size: 11px; line-height: 1.6; }
 .supplier-cell { display: flex; align-items: center; gap: 9px; }
 .supplier-avatar { width: 28px; height: 28px; border-radius: 9px; font-size: 11px; }
+.supplier-delete { min-height: 32px; padding: 0 10px; color: #a14c43; font-size: 10px; }
+.supplier-delete:hover:not(:disabled) { border-color: #f1d3d0; background: #fff5f4; color: #a14c43; }
 .notice { margin-bottom: 14px; padding: 11px 13px; border-radius: 9px; font-size: 11px; }
 .notice.error { border: 1px solid #f1d3d0; background: #fff5f4; color: #a14c43; }
 .notice.success { border: 1px solid #d5ecdc; background: #f2fbf5; color: #39734b; }
