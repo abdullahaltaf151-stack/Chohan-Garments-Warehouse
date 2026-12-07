@@ -87,8 +87,13 @@ td strong { color: #293852; font-size: 11px; }
 .folder-prices strong { display: block; margin-top: 3px; color: #384761; font-size: 11px; }
 .folder-total { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; color: #8a94a4; font-size: 10px; }
 .folder-total strong { color: #1e3457; font-size: 12px; }
-.card-edit { width: 100%; padding: 10px 16px; border: 0; border-top: 1px solid #eff1f4; background: #fbfcfd; color: #8a7443; font-size: 10px; font-weight: 750; text-align: right; }
+.folder-actions { display: flex; border-top: 1px solid #eff1f4; background: #fbfcfd; }
+.card-edit,.card-delete { display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; border: 0; background: transparent; font-size: 10px; font-weight: 750; }
+.card-edit { color: #8a7443; }
 .card-edit:hover { background: #f8f6f0; }
+.card-delete { border-left: 1px solid #eff1f4; color: #a14c43; }
+.card-delete:hover:not(:disabled) { background: #fff5f4; }
+.card-delete:disabled { cursor: wait; opacity: .7; }
 .empty-state { display: grid; justify-items: center; padding: 45px 20px; text-align: center; }
 .empty-state.panel { min-height: 310px; align-content: center; border: 1px dashed #dfe4eb; border-radius: 13px; background: rgba(255,255,255,.65); }
 .empty-icon { display: grid; place-items: center; width: 47px; height: 47px; margin-bottom: 13px; border-radius: 14px; background: #f5f0e4; color: #a18549; }

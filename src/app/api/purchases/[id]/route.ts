@@ -80,3 +80,21 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     return apiError(error);
   }
 }
+
+export async function DELETE(request: NextRequest, { params }: RouteContext) {
+  const unauthorized = requireApiSession(request);
+  if (unauthorized) return unauthorized;
+  const { id } = await params;
+  if (!mongoose.isValidObjectId(id)) {
+    return NextResponse.json({ error: "Invalid purchase folder ID." }, { status: 400 });
+  }
+
+  try {
+    await connectToDatabase();
+    const folder = await PurchaseFolder.findByIdAndDelete(id);
+    if (!folder) return NextResponse.json({ error: "Purchase folder not found." }, { status: 404 });
+    return NextResponse.json({ deleted: true });
+  } catch (error) {
+    return apiError(error);
+  }
+}

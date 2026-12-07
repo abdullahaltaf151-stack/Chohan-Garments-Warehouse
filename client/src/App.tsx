@@ -13,6 +13,7 @@ import {
   LogOut,
   Menu,
   Search,
+  Trash2,
   Truck,
   X,
 } from "lucide-react";
@@ -401,6 +402,7 @@ function Purchases() {
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<PurchaseFolder | undefined>();
   const [selected, setSelected] = useState<PurchaseFolder | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   async function load() {
     try {
@@ -438,6 +440,29 @@ function Purchases() {
     setShowForm(true);
   };
 
+  async function deleteFolder(folder: PurchaseFolder) {
+    const confirmed = window.confirm(
+      `Permanently delete "${folder.folderName}" and all its recorded payments? This cannot be undone.`,
+    );
+    if (!confirmed) return;
+
+    setDeletingId(folder._id);
+    setError("");
+    try {
+      const response = await fetch(`/api/purchases/${folder._id}`, { method: "DELETE" });
+      const body = await response.json() as { deleted?: boolean; error?: string };
+      const problem = messageFrom(response, body);
+      if (problem) throw new Error(problem);
+      if (!body.deleted) throw new Error("The folder deletion could not be confirmed. Refresh and check the folder list.");
+      setFolders((current) => current.filter((item) => item._id !== folder._id));
+      setSelected((current) => current?._id === folder._id ? null : current);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to delete purchase folder.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
     <section>
       <div className="page-heading">
@@ -455,7 +480,18 @@ function Purchases() {
               <div className="folder-prices"><span>Bill <strong>{money(folder.billAmount)}</strong></span><span>Bilty <strong>{money(folder.biltyAmount)}</strong></span></div>
               <div className="folder-total"><span>Combined</span><strong>{money(folder.combinedTotal)}</strong></div>
             </button>
-            <button className="card-edit" onClick={() => openForm(folder)}>Edit details</button>
+            <div className="folder-actions">
+              <button type="button" className="card-edit" onClick={() => openForm(folder)}>Edit details</button>
+              <button
+                type="button"
+                className="card-delete"
+                onClick={() => void deleteFolder(folder)}
+                disabled={deletingId !== null}
+                aria-label={`Delete ${folder.folderName}`}
+              >
+                <Trash2 size={13} />{deletingId === folder._id ? "Deleting..." : "Delete"}
+              </button>
+            </div>
           </article>
         ))}</div>
       ) : <div className="empty-state panel"><div className="empty-icon"><FolderPlus /></div><strong>{query ? "No matching folders" : "Start with your first purchase folder"}</strong><p>Choose your own folder name, link a supplier, and add the date, prices, and purchase notes.</p>{!query && <button className="button primary" onClick={() => openForm()}>Create purchase folder</button>}</div>}
