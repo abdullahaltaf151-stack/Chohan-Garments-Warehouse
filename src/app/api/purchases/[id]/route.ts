@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { apiError, readJsonObject, requireApiSession } from "@/lib/api";
 import { connectToDatabase } from "@/lib/mongodb";
 import { purchaseBalances } from "@/lib/finance.js";
+import { BillImage } from "@/models/BillImage";
 import { PurchaseFolder } from "@/models/PurchaseFolder";
 import { Supplier } from "@/models/Supplier";
 
@@ -93,6 +94,7 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
     await connectToDatabase();
     const folder = await PurchaseFolder.findByIdAndDelete(id);
     if (!folder) return NextResponse.json({ error: "Purchase folder not found." }, { status: 404 });
+    await BillImage.deleteMany({ folder: folder._id });
     return NextResponse.json({ deleted: true });
   } catch (error) {
     return apiError(error);

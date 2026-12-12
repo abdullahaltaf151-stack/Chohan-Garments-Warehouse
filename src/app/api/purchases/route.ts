@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { apiError, readJsonObject, requireApiSession } from "@/lib/api";
 import { connectToDatabase } from "@/lib/mongodb";
 import { escapeSearch, purchaseBalances } from "@/lib/finance.js";
+import { BillImage } from "@/models/BillImage";
 import { PurchaseFolder } from "@/models/PurchaseFolder";
 import { Supplier } from "@/models/Supplier";
 
@@ -25,16 +26,35 @@ export async function GET(request: NextRequest) {
 
   try {
     await connectToDatabase();
-    const queryText = request.nextUrl.searchParams.get("q");
-    const query = queryText
-      ? { $or: [
-        { folderName: new RegExp(escapeSearch(queryText), "i") },
-        { supplierName: new RegExp(escapeSearch(queryText), "i") },
-        { products: new RegExp(escapeSearch(queryText), "i") },
-      ] }
-      : {};
-    const folders = await PurchaseFolder.find(query).sort({ purchaseDate: -1, createdAt: -1 }).limit(200).lean();
-    return NextResponse.json({ folders: folders.map(serialize) });
+    const queryText = request.nextUrl.searchParams.get("q")?.trim();
+    const supplierId = request.nextUrl.searchParams.get("supplier");
+    const query: Record<string, unknown> = {};
+    if (supplierId) {
+      if (!mongoose.isValidObjectId(supplierId)) {
+        return NextResponse.json({ error: "Invalid supplier ID." }, { status: 400 });
+      }
+      query.supplier = new mongoose.Types.ObjectId(supplierId);
+    }
+    if (queryText) {
+      const pattern = new RegExp(escapeSearch(queryText), "i");
+      query.$or = [
+        { folderName: pattern },
+        { supplierName: pattern },
+        { products: pattern },
+        { notes: pattern },
+      ];
+    }
+    const folders = await PurchaseFolder.find(query).sort({ purchaseDate: -1, createdAt: -1 }).limit(500).lean();
+    const counts = folders.length
+      ? await BillImage.aggregate<{ _id: mongoose.Types.ObjectId; count: number }>([
+        { $match: { folder: { $in: folders.map((folder) => folder._id) } } },
+        { $group: { _id: "$folder", count: { $sum: 1 } } },
+      ])
+      : [];
+    const billCounts = new Map(counts.map((item) => [String(item._id), item.count]));
+    return NextResponse.json({
+      folders: folders.map((folder) => ({ ...serialize(folder), billPhotoCount: billCounts.get(String(folder._id)) ?? 0 })),
+    });
   } catch (error) {
     return apiError(error);
   }

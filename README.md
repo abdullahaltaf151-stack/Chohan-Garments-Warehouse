@@ -42,6 +42,10 @@ Never commit `.env.local` or publish database credentials.
 
 Each folder has a user-chosen name, supplier, purchase date, product notes, Bill amount, optional Bilty charges, and notes. Bill and Bilty remain separate; the combined total is calculated from their sum. Folders can be searched, opened, edited, and deleted. Deleting a folder permanently removes its MongoDB record and its embedded payment history after confirmation. Payments can be recorded against either balance with a date, method, reference, and note; the folder shows its payment history and remaining balances. Supplier records are managed separately and selectable while recording a purchase; a supplier cannot be deleted while purchase folders still reference it.
 
+The Purchase folders page shows one folder per supplier with its total, paid, and remaining amounts; opening it lists that supplier's purchase folders. Each folder shows a Paid / Partly paid / Unpaid status, a Pay button while money is due, and a Paid badge once both balances are cleared. Search covers supplier names, contacts, folder names, products, and notes.
+
+Bill photos can be added to any purchase folder with **Take photo** (opens the phone camera; the site must be served over HTTPS, as on Vercel) or **Upload**. Photos are compressed in the browser to roughly 200–500 KB and stored in MongoDB (`billimages` collection), so no extra storage service is needed. Deleting a folder also deletes its bill photos.
+
 MongoDB stores supplier and purchase data persistently. Database schema and indexes are defined by the Mongoose models under `src/models`.
 
 ## Commands
